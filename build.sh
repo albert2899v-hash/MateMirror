@@ -23,12 +23,31 @@ if [ -f "$HERE/icon-1024.png" ]; then
 fi
 
 # JavaFX 窗口代理：必须打进 App 的 Resources，Engine.swift 会从 Bundle 里找它
-JDK_HOME="${JDK_HOME:-$HERE/../.tools/jdk-21.0.13.1+2/Contents/Home}"
+# 依次尝试：JDK_HOME → JAVA_HOME → java_home 探测 → 仓库同级 .tools/ → PATH 上的 javac
+if [ -z "${JDK_HOME:-}" ]; then
+    if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
+        JDK_HOME="$JAVA_HOME"
+    else
+        for cand in /usr/libexec/java_home; do
+            [ -x "$cand" ] || continue
+            for v in 21 17; do
+                probe="$("$cand" -v "$v" 2>/dev/null || true)"
+                if [ -n "$probe" ] && [ -x "$probe/bin/javac" ]; then JDK_HOME="$probe"; break 2; fi
+            done
+        done
+    fi
+fi
+if [ -z "${JDK_HOME:-}" ]; then
+    for probe in "$HERE"/../.tools/jdk*/Contents/Home; do
+        [ -x "$probe/bin/javac" ] && { JDK_HOME="$probe"; break; }
+    done
+fi
 JAVAC=""
-if [ -x "$JDK_HOME/bin/javac" ]; then
+if [ -n "${JDK_HOME:-}" ] && [ -x "$JDK_HOME/bin/javac" ]; then
     JAVAC="$JDK_HOME/bin/javac"
-elif command -v javac >/dev/null 2>&1; then
+elif command -v javac >/dev/null 2>&1 && javac -version >/dev/null 2>&1; then
     JAVAC="$(command -v javac)"
+    JDK_HOME="$(dirname "$(dirname "$(readlink -f "$JAVAC" 2>/dev/null || echo "$JAVAC")")")"
 fi
 mkdir -p "$HERE/build/agent-classes"
 if [ -n "$JAVAC" ]; then

@@ -3,6 +3,10 @@ build/
 *.jar
 *.dylib
 
+# 图标中间产物（build.sh 每次都从 icon-1024.png 重新生成）
+icon.iconset/
+*.icns
+
 # Swift 模块缓存
 .modulecache/
 

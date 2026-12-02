@@ -57,6 +57,17 @@ MateMirror.app            ← 本外壳（菜单栏常驻，无 Dock 图标）
 
 ## 构建与安装
 
+**前置条件**
+
+| 依赖 | 说明 |
+|---|---|
+| macOS 13+ | 用到了 SwiftUI `MenuBarExtra`、`NSWindowStyleMaskFullSizeContentView` |
+| Xcode Command Line Tools | 提供 `swiftc`、`clang`、`sips`、`iconutil`（`xcode-select --install`） |
+| JDK 17 或更高 | 只在构建时用：编译注入用的 `WindowAgent.jar`（`--release 17`）和 JNI 桥 `libDockPolicy.dylib`（需要 JDK 的 `include/` 头文件）。**运行时不需要 JDK**，引擎自带 Java 17 运行时 |
+| **hnscrcpy.app** | 投屏引擎本体，需自行获取并安装到 `/Applications`。本仓库**不包含**它的源码与二进制 |
+
+`build.sh` 会按 `JDK_HOME` → `JAVA_HOME` → `/usr/libexec/java_home` → 仓库同级 `.tools/jdk*` → `PATH` 的顺序自动找 JDK，找不到时回退到已有的 `build/WindowAgent.jar`。
+
 ```bash
 cd MateMirror
 ./build.sh                          # 产出 build/MateMirror.app
