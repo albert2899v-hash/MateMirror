@@ -156,3 +156,10 @@ open /Applications/MateMirror.app
 | `Sources/SettingsView.swift` | SwiftUI 设置面板 |
 | `Scripts/make_icon.swift` | 生成 App 图标 |
 | `Scripts/UITest.swift` | 离屏渲染设置面板，用于检查布局 |
+
+## 许可
+
+本仓库代码采用 [MIT License](LICENSE)。
+
+它只是 hnscrcpy 的一层外壳，**不包含** hnscrcpy 的源码与二进制，与其作者无隶属关系；
+使用前请自行获取 hnscrcpy 并遵守其自身许可。
